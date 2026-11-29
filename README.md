@@ -13,7 +13,7 @@
   <img alt="Inertia" src="https://img.shields.io/badge/Inertia.js-3-9553E9">
   <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-FDAE4B">
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-388_passing-2E7D32">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-406_passing-2E7D32">
 </p>
 
 <p align="center">
@@ -261,6 +261,9 @@ role × permission combination, dashboard access, two-factor enforcement and the
 - Booking form: strict validation against fixed lists, no HTML, honeypot and minimum fill time against bots, rate
   limits per device and per email, slot locking against double booking, IP stored only as a keyed hash, explicit
   consent recorded. Mail credentials live only in `.env`.
+- Session cookies are HTTPS-only in production by default (`SESSION_SECURE_COOKIE` can still override it).
+- Dependencies are checked against published security advisories; the latest audit is in
+  [docs/security-audit-2026-11.md](docs/security-audit-2026-11.md).
 
 ## Documentation
 
@@ -270,6 +273,12 @@ role × permission combination, dashboard access, two-factor enforcement and the
 - [Photo credits](docs/photo-credits.md)
 
 ## Changelog
+
+### 2026-11-29
+- Security update: six PHP packages moved to patched releases in their current minor line (symfony/http-foundation,
+  http-kernel, routing, mailer, html-sanitizer and league/csv), closing 7 published advisories. No code changes needed;
+  all 406 tests pass.
+- Session cookies now default to HTTPS-only when `APP_ENV=production`.
 
 ### 2026-11-24
 - Regions map: clicking a region no longer draws a rectangular focus box around it. Keyboard users still see which

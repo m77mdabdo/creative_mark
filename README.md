@@ -324,6 +324,7 @@ role × permission combination, dashboard access, two-factor enforcement and the
   CSV export. New tables only (`lead_attributions`, `landing_pages`, `campaign_leads`, `landing_page_stats`).
 - The bare domain keeps campaign parameters when it redirects to a language (`/?utm_source=…` → `/ar?utm_source=…`).
 - Pull requests into `main` now run the test suite on GitHub Actions; only pushes to `main` deploy.
+- Test suite: 524 tests (3,424 assertions) passing on GitHub Actions, including 42 new marketing tests.
 
 ### 2026-11-29
 - Security update: six PHP packages moved to patched releases in their current minor line (symfony/http-foundation,

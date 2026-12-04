@@ -23,7 +23,7 @@ final class ErrorPage
     {
         $status = $response->getStatusCode();
         if (! in_array($status, self::STATUSES, true) || $request->expectsJson()
-            || $request->is(trim(config('admin.path'), '/'), trim(config('admin.path'), '/').'/*', 'livewire*', 'build/*', 'media/*')
+            || $request->is(trim(config('admin.path'), '/'), trim(config('admin.path'), '/').'/*', trim(config('marketing.path'), '/'), trim(config('marketing.path'), '/').'/*', 'livewire*', 'build/*', 'media/*')
             || ($status >= 500 && config('app.debug'))) {
             return $response;
         }

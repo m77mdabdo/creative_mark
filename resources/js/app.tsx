@@ -1,7 +1,8 @@
 import '../css/app.css'
-import { createInertiaApp } from '@inertiajs/react'
+import { createInertiaApp, router } from '@inertiajs/react'
 import { createRoot } from 'react-dom/client'
 import type { ComponentType } from 'react'
+import { pageView, start } from './tracking/tracking'
 
 const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx', { eager: true })
 
@@ -13,3 +14,7 @@ createInertiaApp({
   },
   progress: { color: '#EBBD6C', delay: 200 },
 })
+
+// Advertising tags (Marketing › Pixels and tags): load once consent allows, then report every page change.
+start()
+router.on('navigate', () => window.setTimeout(pageView, 0))

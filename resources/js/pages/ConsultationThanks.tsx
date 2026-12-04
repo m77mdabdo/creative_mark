@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Head } from '@inertiajs/react'
 import { Check, Copy } from 'lucide-react'
 import Media from '@/components/Media'
@@ -6,10 +6,13 @@ import SmartLink from '@/components/SmartLink'
 import { useSite } from '@/hooks/useSite'
 import SiteLayout from '@/layouts/SiteLayout'
 import type { MediaItem } from '@/types'
+import { lead } from '@/tracking/tracking'
 
 /** Confirmation after booking: the reference number and what happens next. */
-export default function ConsultationThanks({ reference, media }: { reference: string; media: Record<string, MediaItem> }) {
+export default function ConsultationThanks({ reference, media, countLead }: { reference: string; media: Record<string, MediaItem>; countLead: boolean }) {
   const { t } = useSite()
+  // Conversion for the ad platforms, once per booking (the reference is the event ID).
+  useEffect(() => { if (countLead) lead(reference, 'booking') }, [reference, countLead])
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try { await navigator.clipboard.writeText(reference); setCopied(true); window.setTimeout(() => setCopied(false), 2500) } catch { /* clipboard blocked */ }

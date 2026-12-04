@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useSite } from '@/hooks/useSite'
 import { useSmoothScroll } from '@/motion/useSmoothScroll'
 import WhatsAppButton from '@/components/WhatsAppButton'
+import ConsentBanner from '@/tracking/ConsentBanner'
 import Footer from './site/Footer'
 import Header from './site/Header'
 import PreviewBar from './site/PreviewBar'
@@ -21,5 +22,6 @@ export default function SiteLayout({ children, showTranslationNotice = false, hi
     <Footer />
     <WhatsAppButton hidden={hideWhatsApp} />
     <PreviewBar />
+    <ConsentBanner />
   </>
 }

@@ -190,5 +190,14 @@
     "exitPreview": "Quitter l’aperçu",
     "callUs": "Appelez-nous",
     "whatsappShort": "WhatsApp",
-    "footerContactTitle": "Parlons de votre prochaine étape"
+    "footerContactTitle": "Parlons de votre prochaine étape",
+    "consentTitle": "Votre vie privée",
+    "consentBody": "Nous utilisons des cookies publicitaires pour mesurer nos campagnes et vous proposer des offres pertinentes. Rien n’est partagé avant votre accord, et vous pouvez changer d’avis à tout moment.",
+    "consentAccept": "Accepter",
+    "consentDecline": "Refuser",
+    "cookieSettings": "Paramètres des cookies",
+    "lpThanksTitle": "Merci, nous avons bien reçu votre demande",
+    "lpThanksBody": "Un consultant Creative Mark vous contactera très bientôt.",
+    "lpWhatsapp": "Écrivez-nous sur WhatsApp",
+    "lpSubmit": "Demander une consultation gratuite"
 }

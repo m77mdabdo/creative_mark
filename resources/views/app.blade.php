@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0B0B0C">
     <link rel="icon" type="image/png" href="/brand/wordmark-gold.png">
+    @php($tracking = \App\Marketing\TrackingSettings::forBrowser(request()))
+    @if ($tracking)
+        {{-- Advertising tag IDs (Marketing › Pixels and tags), loaded by resources/js/tracking after consent. --}}
+        <script>window.cmTracking = @json($tracking);</script>
+    @endif
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
     @inertiaHead

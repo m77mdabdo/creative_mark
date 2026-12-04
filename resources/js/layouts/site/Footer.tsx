@@ -5,6 +5,7 @@ import SmartLink from '@/components/SmartLink'
 import SocialIcon, { SOCIAL_LABELS } from '@/components/SocialIcon'
 import WhatsAppGlyph from '@/components/WhatsAppGlyph'
 import { useSite } from '@/hooks/useSite'
+import { openConsent } from '@/tracking/ConsentBanner'
 
 const FOOTER_SERVICES = 6
 
@@ -109,6 +110,7 @@ export default function Footer() {
         <nav className="flex flex-wrap gap-x-6" aria-label={t('privacyLink')}>
           <SmartLink href="/privacy" className="inline-flex min-h-11 items-center hover:text-gold">{t('privacyLink')}</SmartLink>
           <SmartLink href="/terms" className="inline-flex min-h-11 items-center hover:text-gold">{t('termsLink')}</SmartLink>
+          {typeof window !== 'undefined' && window.cmTracking && <button type="button" onClick={openConsent} className="inline-flex min-h-11 items-center hover:text-gold">{t('cookieSettings')}</button>}
         </nav>
         <p className="max-w-md">{t('mapCredit')} · {t('photoNote')}</p>
         <p lang="en" dir="ltr">Creating The Future</p>

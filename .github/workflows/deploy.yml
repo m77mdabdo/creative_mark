@@ -1,9 +1,12 @@
 # Every push to main is tested; if the tests pass, it is deployed to https://www.creativemaark.com.
+# Pull requests into main run the same tests and are never deployed.
 # Secrets (repository settings): DEPLOY_SSH_KEY, DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER, DEPLOY_KNOWN_HOSTS.
 name: Test and deploy
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -12,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: production
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -37,6 +40,7 @@ jobs:
 
   deploy:
     needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       HAS_DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}

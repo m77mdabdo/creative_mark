@@ -190,5 +190,14 @@
     "exitPreview": "退出预览",
     "callUs": "致电我们",
     "whatsappShort": "WhatsApp",
-    "footerContactTitle": "聊聊您的下一步"
+    "footerContactTitle": "聊聊您的下一步",
+    "consentTitle": "您的隐私",
+    "consentBody": "我们使用广告 Cookie 来衡量推广效果并为您展示相关优惠。在您同意之前不会共享任何信息，您可以随时更改选择。",
+    "consentAccept": "接受",
+    "consentDecline": "拒绝",
+    "cookieSettings": "Cookie 设置",
+    "lpThanksTitle": "谢谢，我们已收到您的请求",
+    "lpThanksBody": "Creative Mark 顾问将尽快与您联系。",
+    "lpWhatsapp": "通过 WhatsApp 联系我们",
+    "lpSubmit": "申请免费咨询"
 }

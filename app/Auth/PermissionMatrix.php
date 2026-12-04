@@ -27,6 +27,8 @@ final class PermissionMatrix
 
     private const VW = Role::Viewer;
 
+    private const MB = Role::MediaBuyer;
+
     /** @return array<string, list<Role>> */
     public static function all(): array
     {
@@ -37,7 +39,7 @@ final class PermissionMatrix
             'pages.publish' => [self::SA, self::CM],
             'content.edit' => [self::SA, self::CM, self::ED],
             'content.publish' => [self::SA, self::CM],
-            'media.upload' => [self::SA, self::CM, self::ED],
+            'media.upload' => [self::SA, self::CM, self::ED, self::MB],
             'media.delete' => [self::SA, self::CM],
             'site.design' => [self::SA, self::CM],
             'translations.edit' => [self::SA, self::CM, self::ED, self::SEO],
@@ -56,6 +58,12 @@ final class PermissionMatrix
             'settings.general' => [self::SA, self::CM],
             'settings.security' => [self::SA],
             'users.manage' => [self::SA],
+            // Marketing dashboard (/marketing): media buyers work only here and never enter /admin.
+            'marketing.access' => [self::SA, self::MB],
+            'marketing.tracking' => [self::SA, self::MB],
+            'marketing.landing' => [self::SA, self::MB],
+            'marketing.leads' => [self::SA, self::MB],
+            'marketing.export' => [self::SA, self::MB],
         ];
     }
 

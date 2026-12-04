@@ -40,7 +40,7 @@ class SitemapController
     public function robots(): Response
     {
         $lines = app()->isProduction()
-            ? ['User-agent: *', 'Disallow: /'.trim(config('admin.path'), '/').'/', 'Disallow: /*/consultation/thank-you', 'Sitemap: '.rtrim(config('app.url'), '/').'/sitemap.xml']
+            ? ['User-agent: *', 'Disallow: /'.trim(config('admin.path'), '/').'/', 'Disallow: /'.trim(config('marketing.path'), '/').'/', 'Disallow: /*/consultation/thank-you', 'Sitemap: '.rtrim(config('app.url'), '/').'/sitemap.xml']
             : ['User-agent: *', 'Disallow: /']; // never index local or staging copies
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);

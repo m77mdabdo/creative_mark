@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** The eight staff roles (Phase E/F §8). Names are stored in spatie's roles table. */
+/** The staff roles (Phase E/F §8, plus Media Buyer for the marketing dashboard). Names are stored in spatie's roles table. */
 enum Role: string
 {
     case SuperAdmin = 'super_admin';
@@ -13,6 +13,7 @@ enum Role: string
     case SalesAgent = 'sales_agent';
     case Consultant = 'consultant';
     case Viewer = 'viewer';
+    case MediaBuyer = 'media_buyer';
 
     public function label(): string
     {
@@ -25,6 +26,7 @@ enum Role: string
             self::SalesAgent => 'Sales Agent',
             self::Consultant => 'Consultant',
             self::Viewer => 'Viewer',
+            self::MediaBuyer => 'Media Buyer',
         };
     }
 }

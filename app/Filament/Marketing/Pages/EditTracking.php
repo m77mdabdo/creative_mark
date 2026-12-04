@@ -64,7 +64,7 @@ class EditTracking extends Page
     }
 
     /** One ID field: trimmed, normalised to the case the platform uses ($case: upper, lower or keep), then checked. */
-    private static function id(string $key, string $label, string $placeholder, string $help, string $case = 'upper'): TextInput
+    private static function idField(string $key, string $label, string $placeholder, string $help, string $case = 'upper'): TextInput
     {
         $normalise = fn (mixed $v): ?string => filled($v) ? match ($case) {
             'upper' => strtoupper(trim((string) $v)), 'lower' => strtolower(trim((string) $v)), default => trim((string) $v),
@@ -86,14 +86,14 @@ class EditTracking extends Page
         return $schema->statePath('data')->components([
             Section::make('Google')->description(__('Use Google Tag Manager if your team manages tags there; the IDs below it are for direct tags without Tag Manager.'))
                 ->columns(['default' => 1, 'md' => 2])->schema([
-                    self::id('gtm_id', 'Google Tag Manager', 'GTM-XXXXXXX', __('Container ID. Events are pushed to the dataLayer: cm_page_view, generate_lead, contact.')),
-                    self::id('ga4_id', 'Google Analytics 4', 'G-XXXXXXXXXX', __('Measurement ID from GA4 › Admin › Data streams.')),
-                    self::id('google_ads_id', 'Google Ads', 'AW-123456789', __('Conversion ID from Google Ads › Goals › Conversions › Tag setup.')),
-                    self::id('google_ads_lead_label', __('Google Ads lead conversion label'), 'AbC-D_efG123', __('The label after the slash in send_to (AW-123456789/label).'), 'keep'),
+                    self::idField('gtm_id', 'Google Tag Manager', 'GTM-XXXXXXX', __('Container ID. Events are pushed to the dataLayer: cm_page_view, generate_lead, contact.')),
+                    self::idField('ga4_id', 'Google Analytics 4', 'G-XXXXXXXXXX', __('Measurement ID from GA4 › Admin › Data streams.')),
+                    self::idField('google_ads_id', 'Google Ads', 'AW-123456789', __('Conversion ID from Google Ads › Goals › Conversions › Tag setup.')),
+                    self::idField('google_ads_lead_label', __('Google Ads lead conversion label'), 'AbC-D_efG123', __('The label after the slash in send_to (AW-123456789/label).'), 'keep'),
                 ]),
             Section::make('Meta (Facebook · Instagram)')->columns(['default' => 1, 'md' => 2])->schema([
-                self::id('meta_pixel_id', 'Meta Pixel ID', '123456789012345', __('Events Manager › Data sources › your pixel.')),
-                self::id('meta_test_event_code', __('Test event code (optional)'), 'TEST12345', __('Only while testing in Events Manager › Test events. Clear it when done.')),
+                self::idField('meta_pixel_id', 'Meta Pixel ID', '123456789012345', __('Events Manager › Data sources › your pixel.')),
+                self::idField('meta_test_event_code', __('Test event code (optional)'), 'TEST12345', __('Only while testing in Events Manager › Test events. Clear it when done.')),
                 Toggle::make('meta_capi_enabled')->label(__('Send leads from the server too (Conversions API)'))
                     ->helperText(__('Recovers leads hidden by ad blockers. Sent only for visitors who accepted marketing cookies.'))->inline(false),
                 TextInput::make('meta_capi_token')->label(__('Conversions API access token'))->password()->revealable(false)->maxLength(500)
@@ -103,10 +103,10 @@ class EditTracking extends Page
                     ->rules(['nullable', 'string', 'min:20', 'regex:/^[A-Za-z0-9_\-]+$/']),
             ]),
             Section::make('TikTok')->columns(['default' => 1, 'md' => 2])->schema([
-                self::id('tiktok_pixel_id', 'TikTok Pixel ID', 'C1A2B3C4D5E6F7G8H9I0', __('TikTok Ads Manager › Tools › Events › Web events.')),
+                self::idField('tiktok_pixel_id', 'TikTok Pixel ID', 'C1A2B3C4D5E6F7G8H9I0', __('TikTok Ads Manager › Tools › Events › Web events.')),
             ]),
             Section::make('Snapchat')->columns(['default' => 1, 'md' => 2])->schema([
-                self::id('snap_pixel_id', 'Snap Pixel ID', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', __('Snapchat Ads Manager › Events Manager.'), 'lower'),
+                self::idField('snap_pixel_id', 'Snap Pixel ID', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', __('Snapchat Ads Manager › Events Manager.'), 'lower'),
             ]),
             Section::make(__('Visitor consent'))->schema([
                 Toggle::make('consent_required')->label(__('Load advertising tags only after the visitor accepts cookies'))

@@ -66,10 +66,16 @@ class User extends Authenticatable implements FilamentUser, HasEmailAuthenticati
         ];
     }
 
-    /** Only active staff with admin access may enter the panel (deny by default). */
+    /**
+     * Only active staff may enter a panel, and each panel has its own right (deny by default): the staff dashboard
+     * needs admin.access, the marketing dashboard needs marketing.access.
+     */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active && $this->can('admin.access');
+        return $this->is_active && $this->can(match ($panel->getId()) {
+            'marketing' => 'marketing.access',
+            default => 'admin.access',
+        });
     }
 
     /** Every sign-in is finished with a code sent to this email (App\Auth\EmailSignInCode); it cannot be switched off. */

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminLocaleController;
 use App\Http\Controllers\CaseStudyController;
 use App\Http\Controllers\ConsultationController;
+use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\LocaleRedirectController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PageController;
@@ -10,11 +11,12 @@ use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\CaptureAttribution;
 use App\Http\Middleware\SetLocale;
 use App\Support\Locales;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', LocaleRedirectController::class);
+Route::get('/', LocaleRedirectController::class)->middleware(CaptureAttribution::class);
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots']);
 Route::get('/preview', [PreviewController::class, 'start'])->middleware('auth')->name('preview.start');
@@ -23,7 +25,7 @@ Route::post('/'.trim(config('admin.path'), '/').'/locale', AdminLocaleController
 
 Route::prefix('{locale}')
     ->where(['locale' => implode('|', Locales::codes())])
-    ->middleware(SetLocale::class)
+    ->middleware([SetLocale::class, CaptureAttribution::class])
     ->group(function () {
         Route::get('/', PageController::class)->name('home');
         Route::get('/about', PageController::class)->defaults('key', 'about')->name('about');
@@ -45,5 +47,8 @@ Route::prefix('{locale}')
         Route::get('/case-studies', PageController::class)->defaults('key', 'case-studies')->name('case-studies');
         Route::get('/case-studies/{slug}', CaseStudyController::class)->where('slug', '[a-z0-9-]+')->name('case-studies.show');
         Route::get('/regions', PageController::class)->defaults('key', 'regions')->name('regions');
+        // Campaign landing pages (marketing dashboard)
+        Route::get('/lp/{slug}', [LandingPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('landing.show');
+        Route::post('/lp/{slug}', [LandingPageController::class, 'store'])->where('slug', '[a-z0-9-]+')->middleware('throttle:20,1')->name('landing.store');
         Route::get('/regions/{slug}', RegionController::class)->where('slug', '[a-z0-9-]+')->name('regions.show');
     });

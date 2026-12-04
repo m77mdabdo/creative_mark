@@ -4,6 +4,7 @@ namespace App\Content;
 
 use App\Enums\ReviewStatus;
 use App\Models\CaseStudy;
+use App\Models\LandingPage;
 use App\Models\MediaAsset;
 use App\Models\NewsArticle;
 use App\Models\Page;
@@ -123,6 +124,9 @@ final class MediaLibrary
             $place = __('Page').': '.($page->t('title', $locale) ?? $page->key);
             $walk($page->draft_sections ?? [], $place);
             $walk($page->publishedRevision?->sections ?? [], $place);
+        }
+        foreach (LandingPage::query()->get(['id', 'title', 'blocks']) as $landing) {
+            $walk($landing->blocks ?? [], __('Landing page').': '.$landing->title);
         }
         foreach ([[Service::class, 'Service', 'title'], [Region::class, 'Region', 'name'], [NewsArticle::class, 'News article', 'title'], [CaseStudy::class, 'Case study', 'title']] as [$model, $label, $field]) {
             foreach ($model::query()->with('translations')->get() as $record) {

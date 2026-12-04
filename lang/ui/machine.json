@@ -2,21 +2,57 @@
     "fr": [
         "callUs",
         "footerContactTitle",
-        "whatsappShort"
+        "whatsappShort",
+        "consentTitle",
+        "consentBody",
+        "consentAccept",
+        "consentDecline",
+        "cookieSettings",
+        "lpThanksTitle",
+        "lpThanksBody",
+        "lpWhatsapp",
+        "lpSubmit"
     ],
     "hi": [
         "callUs",
         "footerContactTitle",
-        "whatsappShort"
+        "whatsappShort",
+        "consentTitle",
+        "consentBody",
+        "consentAccept",
+        "consentDecline",
+        "cookieSettings",
+        "lpThanksTitle",
+        "lpThanksBody",
+        "lpWhatsapp",
+        "lpSubmit"
     ],
     "ur": [
         "callUs",
         "footerContactTitle",
-        "whatsappShort"
+        "whatsappShort",
+        "consentTitle",
+        "consentBody",
+        "consentAccept",
+        "consentDecline",
+        "cookieSettings",
+        "lpThanksTitle",
+        "lpThanksBody",
+        "lpWhatsapp",
+        "lpSubmit"
     ],
     "zh": [
         "callUs",
         "footerContactTitle",
-        "whatsappShort"
+        "whatsappShort",
+        "consentTitle",
+        "consentBody",
+        "consentAccept",
+        "consentDecline",
+        "cookieSettings",
+        "lpThanksTitle",
+        "lpThanksBody",
+        "lpWhatsapp",
+        "lpSubmit"
     ]
 }

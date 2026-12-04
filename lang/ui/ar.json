@@ -190,5 +190,14 @@
     "exitPreview": "الخروج من المعاينة",
     "callUs": "اتصل بنا",
     "whatsappShort": "واتساب",
-    "footerContactTitle": "لنتحدث عن خطوتك القادمة"
+    "footerContactTitle": "لنتحدث عن خطوتك القادمة",
+    "consentTitle": "خصوصيتك",
+    "consentBody": "نستخدم ملفات تعريف ارتباط إعلانية لقياس حملاتنا وعرض العروض المناسبة لك. لا تتم مشاركة أي بيانات قبل موافقتك، ويمكنك تغيير اختيارك في أي وقت.",
+    "consentAccept": "قبول",
+    "consentDecline": "رفض",
+    "cookieSettings": "إعدادات ملفات تعريف الارتباط",
+    "lpThanksTitle": "شكرًا لك، استلمنا طلبك",
+    "lpThanksBody": "سيتواصل معك أحد مستشاري Creative Mark قريبًا.",
+    "lpWhatsapp": "راسلنا عبر واتساب",
+    "lpSubmit": "اطلب استشارة مجانية"
 }

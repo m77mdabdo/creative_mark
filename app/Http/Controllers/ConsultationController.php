@@ -8,6 +8,8 @@ use App\Consultation\Notifier;
 use App\Content\MediaLibrary;
 use App\Enums\ConsultationStatus;
 use App\Http\Requests\BookConsultationRequest;
+use App\Marketing\Attribution;
+use App\Marketing\MetaConversions;
 use App\Models\ConsultationRequest;
 use App\Models\Country;
 use App\Models\Region;
@@ -64,9 +66,17 @@ class ConsultationController
         $this->throttle($request);
 
         $booking = $book($request->booking(), $locale, $request->ip(), $request->userAgent());
+        // The campaign that brought the visitor; a failure here never costs the booking.
+        rescue(fn () => Attribution::attach($booking, $request));
 
-        // Emails go out after the response, so the visitor is not kept waiting on the mail server.
-        dispatch(fn () => app(Notifier::class)->bookingCreated($booking->fresh()))->afterResponse();
+        // Emails and the server-side conversion (Meta Conversions API, when switched on) go out after the response,
+        // so the visitor is not kept waiting.
+        $client = MetaConversions::client($request);
+        $eventUrl = route('consultation.thanks', ['locale' => $locale]);
+        dispatch(function () use ($booking, $client, $eventUrl) {
+            app(Notifier::class)->bookingCreated($booking->fresh());
+            app(MetaConversions::class)->sendLead($booking->fresh(), $eventUrl, $client);
+        })->afterResponse();
 
         return redirect()->route('consultation.thanks', ['locale' => $locale])->with('consultation_ref', $booking->reference);
     }
@@ -80,6 +90,8 @@ class ConsultationController
 
         return Inertia::render('ConsultationThanks', [
             'pageKey' => 'consultation-thanks', 'reference' => $reference,
+            // Honeypot submissions get a reference ending in -0000 (real ones never contain a zero): not a conversion.
+            'countLead' => ! str_ends_with($reference, '-0000'),
             'media' => MediaLibrary::responsive(['guide-boulevard'], app()->getLocale()),
         ]);
     }

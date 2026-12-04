@@ -7,7 +7,10 @@ use App\Support\Locales;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-/** "/" only redirects: saved preference, then Accept-Language, then Arabic (ADR-0005). */
+/**
+ * "/" only redirects: saved preference, then Accept-Language, then Arabic (ADR-0005). The query string is kept, so
+ * campaign links to the bare domain (?utm_source=…) keep their parameters.
+ */
 class LocaleRedirectController
 {
     public function __invoke(Request $request): RedirectResponse
@@ -16,6 +19,8 @@ class LocaleRedirectController
         $locale = Locales::isSupported($saved) ? $saved
             : (Locales::fromAcceptLanguage($request->header('Accept-Language')) ?? Locales::DEFAULT);
 
-        return redirect('/'.$locale, 302)->header('Vary', 'Accept-Language, Cookie');
+        $query = $request->getQueryString();
+
+        return redirect('/'.$locale.($query ? '?'.$query : ''), 302)->header('Vary', 'Accept-Language, Cookie');
     }
 }

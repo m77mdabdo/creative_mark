@@ -115,7 +115,7 @@ public website and the dashboard its team uses to run it.
 - Responsive images (WebP up to 2560 px), lazy-loaded map, initial JavaScript under 180 KB gzip.
 
 ### Dashboard (`/admin`)
-- Eight staff roles and 25 permissions; access denied by default and enforced on the server.
+- Nine staff roles and 30 permissions; access denied by default and enforced on the server.
 - Two-factor authentication required for Super Admin, Content Manager and Sales Manager.
 - Content modules with one tab per language and a review status per language.
 - News module: headline, summary, article, investor takeaway and key figures per language; topic, photo, report date,
@@ -147,6 +147,36 @@ public website and the dashboard its team uses to run it.
   outcome); sector, client country, region, services, photo; illustrative flag and client consent date (RULE-02).
 - Draft and publish workflow: editors save drafts, content managers publish.
 - "Translate missing languages" action and automatic filling of empty languages after saving.
+
+### Marketing dashboard (`/marketing`)
+A separate dashboard for media buyers (role **Media Buyer**), with its own sign-in page and the same emailed sign-in
+code. Media buyers cannot open `/admin`, and staff roles cannot open `/marketing` (Super Admin opens both).
+Design and task breakdown: [docs/media-buying/ARCHITECTURE.md](docs/media-buying/ARCHITECTURE.md),
+[docs/media-buying/TASKS.md](docs/media-buying/TASKS.md).
+- **Pixels and tags without code:** Google Tag Manager, GA4, Google Ads (ID and lead conversion label), Meta Pixel,
+  TikTok Pixel and Snap Pixel IDs, validated against each platform's format and handed to the page as JSON only.
+  Tags never load on the dashboards or in staff previews.
+- **Visitor consent:** a black-and-gold banner in every language asks before any advertising tag loads (Google Consent
+  Mode v2 defaults to "denied"); "Cookie settings" in the footer reopens it. Can be switched off by the owner.
+- **Conversion events:** page view on every page change; `Lead` when a booking or landing-page form is sent (event ID =
+  the lead's reference, once per lead, never for bot submissions); `Contact` on WhatsApp, phone and email clicks.
+  GTM receives `cm_page_view`, `generate_lead` and `contact` in the dataLayer.
+- **Meta Conversions API:** the same `Lead` event sent from the server with hashed email and phone, deduplicated
+  with the pixel; only for visitors who accepted cookies. The access token is stored encrypted and never shown again.
+- **Campaign source on every lead:** `utm_*` parameters and ad click IDs (`gclid`, `fbclid`, `ttclid`, `ScCid`) are
+  remembered for 90 days in an encrypted first-party cookie (last campaign click wins) and saved with each
+  consultation booking and landing-page lead. Sales see the source on every booking in `/admin`.
+- **Landing pages:** built from blocks (hero with image and key points, benefits, steps, image and text, figures,
+  questions, call to action) in any site language, with a short lead form (name and phone, plus optional email,
+  company, country, message), editable thank-you text, WhatsApp button, preview for drafts, duplicate for A/B tests.
+  Served at `/{locale}/lp/{slug}`, never indexed. Spam protection matches the booking form.
+- **Campaign leads:** media buyers see them read-only with contact details masked; sales follow them up in
+  `/admin › Clients › Campaign leads` (status and notes). Each lead emails the booking recipients.
+- **Reports:** leads in the last 30 days, share from paid ads, landing page views and conversion rate; leads by source,
+  top campaigns and landing page performance for 7, 30 or 90 days.
+- **Campaign links:** a builder that adds `utm_*` parameters to any landing page or site page, keeping platform
+  placeholders such as `{{campaign.name}}` and `__CAMPAIGN_NAME__`.
+- **Export:** CSV of leads with source and click IDs for offline conversion uploads, without names, phones or emails.
 
 ### Notifications
 - Each new booking emails every active recipient separately (replying reaches the client), sends the client a
@@ -269,6 +299,10 @@ role × permission combination, dashboard access, two-factor enforcement and the
 - Booking form: strict validation against fixed lists, no HTML, honeypot and minimum fill time against bots, rate
   limits per device and per email, slot locking against double booking, IP stored only as a keyed hash, explicit
   consent recorded. Mail credentials live only in `.env`.
+- Marketing dashboard: tag IDs validated by strict patterns and printed as JSON, never as HTML; the Conversions API
+  token encrypted at rest and never sent to the browser; campaign values cleaned and length-capped before storage;
+  CSV exports protected against spreadsheet formulas and free of contact details; media buyers see lead contact
+  details masked; Content-Security-Policy (report-only) lists only the ad platforms' domains.
 - Session cookies are HTTPS-only in production by default (`SESSION_SECURE_COOKIE` can still override it).
 - Dependencies are checked against published security advisories; the latest audit is in
   [docs/security-audit-2026-11.md](docs/security-audit-2026-11.md).
@@ -277,10 +311,21 @@ role × permission combination, dashboard access, two-factor enforcement and the
 
 - [Development guide](docs/DEVELOPMENT.md)
 - [Architecture decisions](docs/adr)
+- [Media buyer dashboard: design](docs/media-buying/ARCHITECTURE.md) and [tasks](docs/media-buying/TASKS.md)
 - [Owner decisions](docs/decisions.md)
 - [Photo credits](docs/photo-credits.md)
 
 ## Changelog
+
+### 2026-12-04
+- Media buyer dashboard at `/marketing` (new role Media Buyer): pixels and tags (GTM, GA4, Google Ads, Meta, TikTok,
+  Snapchat) without code, consent banner with Google Consent Mode v2, conversion events, Meta Conversions API,
+  campaign source on every lead, landing page builder with lead form, campaign reports, campaign link builder and
+  CSV export. New tables only (`lead_attributions`, `landing_pages`, `campaign_leads`, `landing_page_stats`).
+- The bare domain keeps campaign parameters when it redirects to a language (`/?utm_source=…` → `/ar?utm_source=…`).
+- Pull requests into `main` now run the test suite on GitHub Actions; only pushes to `main` deploy.
+- Deploy runs a migration that syncs roles and permissions (adds Media Buyer), so no manual seeding is needed.
+- Test suite: 524 tests (3,424 assertions) passing on GitHub Actions, including 42 new marketing tests.
 
 ### 2026-11-29
 - Security update: six PHP packages moved to patched releases in their current minor line (symfony/http-foundation,

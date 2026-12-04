@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Only APP_URL's host (and its subdomains) is answered; Laravel skips this check in local and testing.
         $middleware->trustHosts();
+        // Written by the browser (consent banner) and by Meta's pixel, so they are not encrypted by Laravel.
+        $middleware->encryptCookies(except: ['cm_consent', '_fbp', '_fbc']);
         $middleware->web(append: [SecurityHeaders::class, HandleInertiaRequests::class, ShowDraftsInPreview::class]);
         // The only sign-in is the dashboard's.
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));

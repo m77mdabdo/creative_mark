@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ConsultationRequests\Schemas;
 
 use App\Consultation\BookingPresenter;
 use App\Consultation\MailStrings;
+use App\Filament\Support\AttributionSection;
 use App\Models\ConsultationRequest;
 use App\Models\Country;
 use App\Models\Region;
@@ -55,6 +56,7 @@ class ConsultationRequestInfolist
                         ->formatStateUsing(fn ($state) => $state === 'xx' ? __('Other') : (Country::query()->where('code', $state)->withLocale(app()->getLocale())->first()?->t('name', app()->getLocale()) ?? strtoupper($state))),
                     TextEntry::make('locale')->label(__('Language'))->formatStateUsing(fn ($state) => Locales::ALL[$state]['native'] ?? $state),
                 ]),
+                AttributionSection::make(),
                 Section::make(__('Team'))->schema([
                     TextEntry::make('assignee.name')->label(__('Assigned to'))->placeholder(__('Unassigned')),
                     TextEntry::make('internal_notes')->label(__('Internal notes'))->placeholder('—'),

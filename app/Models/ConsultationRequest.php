@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ConsultationStatus;
+use App\Models\Concerns\HasAttribution;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 
 class ConsultationRequest extends Model
 {
-    use Notifiable;
+    use HasAttribution, Notifiable;
 
     protected $fillable = [
         'reference', 'status', 'name', 'email', 'phone', 'company', 'country', 'service', 'region', 'stage',

@@ -34,7 +34,25 @@ final class TrackingSettings
         'meta_test_event_code' => '/^[A-Z0-9]{4,20}$/',
     ];
 
+    /** IDs kept as typed; the rest are upper-cased, except Snap's UUID which is lower-case. */
+    private const CASE = ['google_ads_lead_label' => 'keep', 'meta_pixel_id' => 'keep', 'snap_pixel_id' => 'lower'];
+
     public const FLAGS = ['consent_required', 'meta_capi_enabled'];
+
+    /** Trims an ID and puts it in the case its platform uses, so a pasted "gtm-abc1234" is accepted. */
+    public static function normalise(string $key, mixed $value): ?string
+    {
+        if (! filled($value)) {
+            return null;
+        }
+        $value = trim((string) $value);
+
+        return match (self::CASE[$key] ?? 'upper') {
+            'lower' => strtolower($value),
+            'keep' => $value,
+            default => strtoupper($value),
+        };
+    }
 
     /** @return array<string, mixed> every stored value except the token */
     public static function all(): array
@@ -89,7 +107,7 @@ final class TrackingSettings
         $changed = [];
         $before = self::all();
         foreach (array_keys(self::PATTERNS) as $key) {
-            $value = filled($values[$key] ?? null) ? trim((string) $values[$key]) : null;
+            $value = self::normalise($key, $values[$key] ?? null);
             if ($value !== null && ! preg_match(self::PATTERNS[$key], $value)) {
                 throw new \InvalidArgumentException("Invalid {$key}");
             }

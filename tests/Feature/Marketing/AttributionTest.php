@@ -100,7 +100,9 @@ class AttributionTest extends TestCase
 
     public function test_the_bare_domain_keeps_campaign_parameters_when_redirecting(): void
     {
-        $this->get('/?utm_source=google&utm_campaign=brand')->assertRedirect('/ar?utm_source=google&utm_campaign=brand');
+        // Laravel normalises the query string (sorted keys); every parameter is kept.
+        $this->withHeader('Accept-Language', 'ar')->get('/?utm_source=google&utm_campaign=brand')
+            ->assertRedirect('/ar?utm_campaign=brand&utm_source=google');
     }
 
     public function test_a_tampered_cookie_is_ignored(): void

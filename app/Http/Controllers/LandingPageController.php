@@ -27,9 +27,10 @@ class LandingPageController
 {
     private const BOTS = '/bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|pingdom|monitor/i';
 
-    public function show(Request $request, string $locale, string $slug): Response
+    public function show(Request $request, string $slug): Response
     {
         $page = $this->find($slug, $request);
+        $locale = $page->locale;
         $staff = (bool) $request->user()?->can('marketing.landing');
 
         if ($page->status === 'published' && ! $staff && ! preg_match(self::BOTS, (string) $request->userAgent())
@@ -64,9 +65,10 @@ class LandingPageController
         ]);
     }
 
-    public function store(LandingLeadRequest $request, string $locale, string $slug): RedirectResponse
+    public function store(LandingLeadRequest $request, string $slug): RedirectResponse
     {
         $page = $request->page();
+        $locale = $page->locale;
         $back = redirect()->to($page->path().'#lead-form');
 
         // Honeypot: bots see the normal thank-you state; nothing is stored or counted.

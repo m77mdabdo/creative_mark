@@ -63,12 +63,10 @@ class EditTracking extends Page
         $this->form->fill([...TrackingSettings::all(), 'meta_capi_token' => null]);
     }
 
-    /** One ID field: trimmed, normalised to the case the platform uses ($case: upper, lower or keep), then checked. */
-    private static function idField(string $key, string $label, string $placeholder, string $help, string $case = 'upper'): TextInput
+    /** One ID field: trimmed and normalised to the case the platform uses (TrackingSettings::normalise), then checked. */
+    private static function idField(string $key, string $label, string $placeholder, string $help): TextInput
     {
-        $normalise = fn (mixed $v): ?string => filled($v) ? match ($case) {
-            'upper' => strtoupper(trim((string) $v)), 'lower' => strtolower(trim((string) $v)), default => trim((string) $v),
-        } : null;
+        $normalise = fn (mixed $state): ?string => TrackingSettings::normalise($key, $state);
 
         return TextInput::make($key)->label($label)->maxLength(64)->placeholder($placeholder)->helperText($help)
             ->extraInputAttributes(['dir' => 'ltr', 'spellcheck' => 'false', 'autocomplete' => 'off'])
@@ -89,7 +87,7 @@ class EditTracking extends Page
                     self::idField('gtm_id', 'Google Tag Manager', 'GTM-XXXXXXX', __('Container ID. Events are pushed to the dataLayer: cm_page_view, generate_lead, contact.')),
                     self::idField('ga4_id', 'Google Analytics 4', 'G-XXXXXXXXXX', __('Measurement ID from GA4 › Admin › Data streams.')),
                     self::idField('google_ads_id', 'Google Ads', 'AW-123456789', __('Conversion ID from Google Ads › Goals › Conversions › Tag setup.')),
-                    self::idField('google_ads_lead_label', __('Google Ads lead conversion label'), 'AbC-D_efG123', __('The label after the slash in send_to (AW-123456789/label).'), 'keep'),
+                    self::idField('google_ads_lead_label', __('Google Ads lead conversion label'), 'AbC-D_efG123', __('The label after the slash in send_to (AW-123456789/label).')),
                 ]),
             Section::make('Meta (Facebook · Instagram)')->columns(['default' => 1, 'md' => 2])->schema([
                 self::idField('meta_pixel_id', 'Meta Pixel ID', '123456789012345', __('Events Manager › Data sources › your pixel.')),
@@ -106,7 +104,7 @@ class EditTracking extends Page
                 self::idField('tiktok_pixel_id', 'TikTok Pixel ID', 'C1A2B3C4D5E6F7G8H9I0', __('TikTok Ads Manager › Tools › Events › Web events.')),
             ]),
             Section::make('Snapchat')->columns(['default' => 1, 'md' => 2])->schema([
-                self::idField('snap_pixel_id', 'Snap Pixel ID', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', __('Snapchat Ads Manager › Events Manager.'), 'lower'),
+                self::idField('snap_pixel_id', 'Snap Pixel ID', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', __('Snapchat Ads Manager › Events Manager.')),
             ]),
             Section::make(__('Visitor consent'))->schema([
                 Toggle::make('consent_required')->label(__('Load advertising tags only after the visitor accepts cookies'))

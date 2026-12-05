@@ -70,7 +70,12 @@ export function setConsent(choice: Consent): void {
   document.cookie = `${CONSENT_COOKIE}=${choice}; Max-Age=${60 * 60 * 24 * 180}; Path=/; SameSite=Lax${secure}`
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }))
   if (choice === 'granted') start()
-  else gtagConsent('denied')
+  else {
+    gtagConsent('denied')
+    // Ad tags already running keep their own listeners (Meta and TikTok follow page changes on their own), so a
+    // withdrawal reloads the page once: the fresh page loads no tag at all.
+    if (started) location.reload()
+  }
 }
 
 function allowed(): boolean {

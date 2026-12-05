@@ -17,7 +17,7 @@ final class AttributionSection
             ->description(fn ($record) => $record?->attribution ? null : __('Direct visit or no campaign recorded.'))
             ->schema([
                 $entry('utm_source', __('Source')),
-                $entry('utm_medium', __('Medium')),
+                $entry('utm_medium', __('Channel type')),
                 $entry('utm_campaign', __('Campaign')),
                 $entry('utm_content', __('Ad')),
                 $entry('utm_term', __('Keyword')),

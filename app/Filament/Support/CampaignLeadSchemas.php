@@ -64,7 +64,7 @@ final class CampaignLeadSchemas
 
         return $schema->columns(3)->components([
             Grid::make(1)->columnSpan(['default' => 3, 'lg' => 2])->schema([
-                Section::make(__('Lead'))->columns(2)->schema([
+                Section::make(__('Lead details'))->columns(2)->schema([
                     TextEntry::make('reference')->label(__('Reference'))->copyable()->fontFamily('mono'),
                     TextEntry::make('status')->label(__('Status'))->badge()
                         ->formatStateUsing(fn ($state) => CampaignLead::statusOptions()[$state] ?? $state)->color(fn ($state) => CampaignLead::statusColor($state)),

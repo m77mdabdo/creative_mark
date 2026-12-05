@@ -28,6 +28,7 @@ use App\Translation\Drivers\LibreTranslateDriver;
 use App\Translation\Drivers\MyMemoryDriver;
 use App\Translation\TranslationMemory;
 use App\Translation\Translator;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -42,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Data read once per request and shared (settings groups, the live services list); scoped, so a new request starts empty.
+        $this->app->scoped('request.memo', fn () => new \ArrayObject);
+        $this->app->terminating(fn () => $this->app->make('request.memo')->exchangeArray([]));
         $this->app->singleton(Translator::class, function () {
             $drivers = array_map(fn (string $name) => match ($name) {
                 'libretranslate' => new LibreTranslateDriver(config('translation.libretranslate')),
@@ -65,6 +69,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Stable names for the leads a campaign source can belong to (lead_attributions.lead_type).
         Relation::morphMap(['consultation_request' => ConsultationRequest::class, 'campaign_lead' => CampaignLead::class]);
+
+        // Data is stored in UTC; the dashboards show and pick dates in Saudi time, where the team works.
+        FilamentTimezone::set('Asia/Riyadh');
 
         // Links in emails always point at APP_URL, whatever Host header a request carried.
         CanonicalUrl::apply($this->app);

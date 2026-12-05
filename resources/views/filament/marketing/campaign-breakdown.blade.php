@@ -8,7 +8,7 @@
         <div class="inline-flex rounded-lg border border-gray-200 p-0.5 dark:border-white/10" role="group" aria-label="{{ __('Period') }}">
             @foreach ([7, 30, 90] as $d)
                 <button type="button" wire:click="setDays({{ $d }})" @class(['rounded-md px-3 py-1.5 text-sm font-medium transition', 'bg-primary-500 text-gray-950' => $days === $d, 'text-gray-600 hover:text-gray-950 dark:text-gray-300' => $days !== $d]) aria-pressed="{{ $days === $d ? 'true' : 'false' }}">
-                    {{ __(':days days', ['days' => $d]) }}
+                    {{ trans_choice(':days days', $d, ['days' => $d]) }}
                 </button>
             @endforeach
         </div>

@@ -105,7 +105,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-white/[.06] pt-8 text-xs text-white/45">
+      <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-white/[.06] pt-8 text-xs text-white/60">
         <p>© {new Date().getFullYear()} Creative Mark. {t('rights')}</p>
         <nav className="flex flex-wrap gap-x-6" aria-label={t('privacyLink')}>
           <SmartLink href="/privacy" className="inline-flex min-h-11 items-center hover:text-gold">{t('privacyLink')}</SmartLink>

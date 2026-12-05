@@ -321,7 +321,19 @@ role × permission combination, dashboard access, two-factor enforcement and the
 - Fix: the "campaign breakdown" widget on the marketing dashboard (sources, top campaigns, landing pages, CSV export
   button) failed to load. Its export action now declares its return type, so the dashboard renders it.
 - New tests render every marketing dashboard widget (they load lazily, so opening the page alone never covered them).
-- Test suite: 526 tests (3,430 assertions) passing.
+- Contact: the company number +966 57 527 0141 is now the phone and WhatsApp number (data migration replaces only the
+  temporary or empty value; a number already set in Settings › Contact details is kept).
+- SEO: every page's first HTML response now carries its title, description, canonical URL, hreflang alternates,
+  Open Graph / X share tags with a 1200×630 share image (`public/media/og/creative-mark-og.jpg`) and Organization
+  JSON-LD. Campaign landing pages are `noindex`.
+- Performance: settings groups and the live services list are read once per request and shared (fewer database
+  queries on every public page).
+- Arabic: validation messages in Arabic (`lang/ar/validation.php`), corrected dashboard terms (lead details, channel
+  type, day counts), Arabic help text on the tracking page. Dashboards show dates in Saudi time (Asia/Riyadh).
+- Marketing: withdrawing cookie consent reloads the page so no ad tag keeps running; deleting a landing page warns
+  that its report counts go with it.
+- Accessibility: higher contrast for the footer's bottom line.
+- Test suite: 536 tests (3,475 assertions) passing.
 
 ### 2026-12-04
 - Media buyer dashboard at `/marketing` (new role Media Buyer): pixels and tags (GTM, GA4, Google Ads, Meta, TikTok,

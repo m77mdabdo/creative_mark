@@ -24,11 +24,11 @@ class LandingPageStat extends Model
     }
 
     /** Adds one view or one lead to today's row (a single upsert, safe under concurrent visits). */
-    public static function bump(LandingPage $page, string $column): void
+    public static function bump(int $pageId, string $column): void
     {
         $date = now(config('consultation.timezone', 'Asia/Riyadh'))->toDateString();
         static::query()->upsert(
-            [['landing_page_id' => $page->id, 'date' => $date, 'views' => $column === 'views' ? 1 : 0, 'leads' => $column === 'leads' ? 1 : 0]],
+            [['landing_page_id' => $pageId, 'date' => $date, 'views' => $column === 'views' ? 1 : 0, 'leads' => $column === 'leads' ? 1 : 0]],
             ['landing_page_id', 'date'],
             [$column => DB::raw("{$column} + 1")],
         );

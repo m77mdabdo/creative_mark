@@ -133,4 +133,9 @@ return [
 
     'serializable_classes' => false,
 
+    /*
+    | Public page data kept ready in the cache (App\Content\ContentCache), so visitors need no database connection.
+    */
+    'content' => (bool) env('CONTENT_CACHE', true),
+
 ];

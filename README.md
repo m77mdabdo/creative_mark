@@ -317,6 +317,16 @@ role × permission combination, dashboard access, two-factor enforcement and the
 
 ## Changelog
 
+### 2026-12-05 (load)
+- Live test: with 30 requests at the same moment only 20 succeeded; pages that need no database passed 30 of 30. The
+  shared hosting allows about 20 database connections at once.
+- Visitors' page views (all public pages and campaign landing pages) now come from a versioned cache
+  (`App\Content\ContentCache`): a repeat view needs no database query. Every content save starts a new version once
+  it is committed, entries expire after 10 minutes, and signed-in staff, previews and forms always read the database.
+- Deploy: sessions and cache move from the database to files in the shared storage (`SESSION_DRIVER=file`,
+  `CACHE_STORE=file`; the server `.env` is backed up first).
+- Test suite: 540 tests (3,527 assertions) passing.
+
 ### 2026-12-05
 - Fix: the "campaign breakdown" widget on the marketing dashboard (sources, top campaigns, landing pages, CSV export
   button) failed to load. Its export action now declares its return type, so the dashboard renders it.

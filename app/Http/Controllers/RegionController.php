@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\ContentCache;
 use App\Content\PageData;
 use App\Content\RegionPageBuilder;
 use App\Models\Region;
@@ -16,11 +17,16 @@ class RegionController
 {
     public function __invoke(PageData $data, string $slug): Response
     {
-        $region = Region::query()->where('slug', $slug)->live()->with('translations')->firstOrFail();
-        $page = RegionPageBuilder::ensure($region);
+        $locale = app()->getLocale();
+        [$component, $props] = ContentCache::remember("region-view.{$locale}.{$slug}", function () use ($data, $slug, $locale) {
+            $region = Region::query()->where('slug', $slug)->live()->with('translations')->firstOrFail();
+            $page = RegionPageBuilder::ensure($region);
 
-        return $page->published_revision_id
-            ? Inertia::render('ContentPage', $data->forPage($page->key, app()->getLocale()))
-            : Inertia::render('RegionPage', $data->forRegion($slug, app()->getLocale()));
+            return $page->published_revision_id
+                ? ['ContentPage', $data->forPage($page->key, $locale)]
+                : ['RegionPage', $data->forRegion($slug, $locale)];
+        });
+
+        return Inertia::render($component, $props);
     }
 }

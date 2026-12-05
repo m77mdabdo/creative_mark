@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Content\ContentCache;
 use App\Content\PublishPage;
 use App\Models\Faq;
 use App\Models\Page;
@@ -158,6 +159,7 @@ class HomePageTest extends TestCase
 
         Stat::where('key', 'companies-established')->update(['verified' => false]);
         Stat::where('key', 'years-experience')->update(['verified' => false]);
+        ContentCache::flush(); // a bulk update fires no model events
         $this->get('/en')->assertInertia(fn (Assert $p) => $p->has('stats', 0)->where('sections.5.type', 'services'));
     }
 

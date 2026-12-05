@@ -3,13 +3,18 @@
 namespace App\Providers;
 
 use App\Audit\Audit;
+use App\Content\ContentCache;
 use App\Enums\Role;
+use App\Models\ActivityLog;
 use App\Models\CampaignLead;
 use App\Models\CaseStudy;
+use App\Models\ConsultationReply;
 use App\Models\ConsultationRequest;
 use App\Models\Country;
 use App\Models\Faq;
 use App\Models\LandingPage;
+use App\Models\LandingPageStat;
+use App\Models\LeadAttribution;
 use App\Models\NewsArticle;
 use App\Models\NotificationRecipient;
 use App\Models\Region;
@@ -69,6 +74,16 @@ class AppServiceProvider extends ServiceProvider
 
         // Stable names for the leads a campaign source can belong to (lead_attributions.lead_type).
         Relation::morphMap(['consultation_request' => ConsultationRequest::class, 'campaign_lead' => CampaignLead::class]);
+
+        // Any content write starts a new version of the cached public pages (App\Content\ContentCache). Leads, logs,
+        // counters and accounts never change what visitors see, so they leave the cache alone.
+        Event::listen(['eloquent.saved: *', 'eloquent.deleted: *'], function (string $event, array $payload): void {
+            if (! $payload[0] instanceof ActivityLog && ! $payload[0] instanceof CampaignLead && ! $payload[0] instanceof ConsultationRequest
+                && ! $payload[0] instanceof ConsultationReply && ! $payload[0] instanceof LandingPageStat && ! $payload[0] instanceof LeadAttribution
+                && ! $payload[0] instanceof NotificationRecipient && ! $payload[0] instanceof User) {
+                ContentCache::flush();
+            }
+        });
 
         // Data is stored in UTC; the dashboards show and pick dates in Saudi time, where the team works.
         FilamentTimezone::set('Asia/Riyadh');

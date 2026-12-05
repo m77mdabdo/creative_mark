@@ -19,6 +19,15 @@ rm -rf "$RELEASE/storage" && ln -sfn "$APP/shared/storage" "$RELEASE/storage"
 # Images uploaded in the dashboard live outside the releases (photography shipped with the site comes with the code).
 rm -rf "$RELEASE/public/media/uploads" && ln -sfn "$APP/shared/media-uploads" "$RELEASE/public/media/uploads"
 
+# Sessions and cache live in files on the shared storage, not in the database: shared hosting allows only about 20
+# database connections at the same moment, and visitors' page views should need none (App\Content\ContentCache).
+ENV_FILE="$(readlink -f "$APP/shared/.env")"
+mkdir -p "$APP/shared/storage/framework/sessions" "$APP/shared/storage/framework/cache/data"
+if grep -qE '^(SESSION_DRIVER|CACHE_STORE)=database' "$ENV_FILE"; then
+  cp "$ENV_FILE" "$ENV_FILE.bak-$(date +%Y%m%d%H%M%S)"
+  sed -i -E 's/^SESSION_DRIVER=database/SESSION_DRIVER=file/; s/^CACHE_STORE=database/CACHE_STORE=file/' "$ENV_FILE"
+fi
+
 cd "$RELEASE"
 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
 php artisan migrate --force --database=mariadb_migrate

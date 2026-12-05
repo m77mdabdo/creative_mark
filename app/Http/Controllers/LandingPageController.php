@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\ContentCache;
 use App\Content\MediaLibrary;
 use App\Http\Requests\LandingLeadRequest;
 use App\Marketing\Attribution;
@@ -29,19 +30,36 @@ class LandingPageController
 
     public function show(Request $request, string $slug): Response
     {
-        $page = $this->find($slug, $request);
-        $locale = $page->locale;
+        // Visitors get the page from the cache (no database connection); staff always see the stored page.
+        $data = ContentCache::remember('lp.'.app()->getLocale().'.'.$slug, fn () => $this->pageData($this->find($slug, $request)));
         $staff = (bool) $request->user()?->can('marketing.landing');
 
-        if ($page->status === 'published' && ! $staff && ! preg_match(self::BOTS, (string) $request->userAgent())
-            && $request->hasSession() && ! $request->session()->has("lp-seen.{$page->id}")) {
-            $request->session()->put("lp-seen.{$page->id}", true);
-            rescue(fn () => LandingPageStat::bump($page, 'views'));
+        if ($data['status'] === 'published' && ! $staff && ! preg_match(self::BOTS, (string) $request->userAgent())
+            && $request->hasSession() && ! $request->session()->has("lp-seen.{$data['id']}")) {
+            $request->session()->put("lp-seen.{$data['id']}", true);
+            rescue(fn () => LandingPageStat::bump($data['id'], 'views'));
         }
 
         $submitted = $request->session()->get('landing_lead');
 
         return Inertia::render('LandingPage', [
+            ...$data['props'],
+            'formToken' => encrypt((string) time()),
+            'submitted' => is_array($submitted) && ($submitted['page'] ?? null) === $data['id']
+                ? ['reference' => $submitted['reference'], 'countLead' => (bool) $submitted['count']] : null,
+        ]);
+    }
+
+    /**
+     * Everything on the page that is the same for every visitor.
+     *
+     * @return array{id: int, status: string, props: array<string, mixed>}
+     */
+    private function pageData(LandingPage $page): array
+    {
+        $locale = $page->locale;
+
+        return ['id' => $page->id, 'status' => $page->status, 'props' => [
             'pageKey' => 'landing',
             'page' => [
                 'slug' => $page->slug, 'title' => $page->title, 'description' => $page->meta_description,
@@ -58,11 +76,8 @@ class LandingPageController
             'countries' => in_array('country', $page->fields(), true)
                 ? Country::query()->live()->orderBy('sort_order')->withLocale($locale)->get()->map(fn ($c) => ['code' => $c->code, 'name' => $c->t('name', $locale)])->all()
                 : [],
-            'formToken' => encrypt((string) time()),
-            'submitted' => is_array($submitted) && ($submitted['page'] ?? null) === $page->id
-                ? ['reference' => $submitted['reference'], 'countLead' => (bool) $submitted['count']] : null,
             'media' => MediaLibrary::responsive($page->mediaKeys(), $locale),
-        ]);
+        ]];
     }
 
     public function store(LandingLeadRequest $request, string $slug): RedirectResponse
@@ -90,7 +105,7 @@ class LandingPageController
         ]);
         rescue(fn () => Attribution::attach($lead, $request));
         if ($page->status === 'published') {
-            rescue(fn () => LandingPageStat::bump($page, 'leads'));
+            rescue(fn () => LandingPageStat::bump($page->id, 'leads'));
         }
         $eventUrl = $page->url();
         $client = MetaConversions::client($request);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Content\ContentCache;
 use App\Drafts\PreviewMode;
 use App\Models\Service;
 use App\Models\Setting;
@@ -33,7 +34,7 @@ class HandleInertiaRequests extends Middleware
                 'dir' => Locales::dir(app()->getLocale()),
                 'available' => collect(Locales::ALL)->map(fn ($l, $code) => ['code' => $code, 'tag' => $l['tag'], 'native' => $l['native'], 'dir' => $l['dir']])->values(),
             ],
-            'site' => fn () => $this->site(app()->getLocale()),
+            'site' => fn () => ContentCache::remember('site.'.app()->getLocale(), fn () => $this->site(app()->getLocale())),
             'ui' => fn () => UiStrings::forLocale(app()->getLocale()),
             // Staff looking at unpublished changes (App\Drafts\PreviewMode)
             'preview' => fn () => app(PreviewMode::class)->active($request),

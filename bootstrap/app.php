@@ -2,6 +2,7 @@
 
 use App\Http\ErrorPage;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\MarkPublicCacheable;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ShowDraftsInPreview;
 use Illuminate\Foundation\Application;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustHosts();
         // Written by the browser (consent banner) and by Meta's pixel, so they are not encrypted by Laravel.
         $middleware->encryptCookies(except: ['cm_consent', '_fbp', '_fbc']);
-        $middleware->web(append: [SecurityHeaders::class, HandleInertiaRequests::class, ShowDraftsInPreview::class]);
+        $middleware->web(append: [SecurityHeaders::class, MarkPublicCacheable::class, HandleInertiaRequests::class, ShowDraftsInPreview::class]);
         // The only sign-in is the dashboard's.
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
     })

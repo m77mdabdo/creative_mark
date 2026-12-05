@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\ContentCache;
 use App\Content\PageData;
 use App\Content\ServicePageBuilder;
 use App\Models\Service;
@@ -16,11 +17,16 @@ class ServiceController
 {
     public function __invoke(PageData $data, string $slug): Response
     {
-        $service = Service::query()->where('slug', $slug)->live()->with('translations')->firstOrFail();
-        $page = ServicePageBuilder::ensure($service);
+        $locale = app()->getLocale();
+        [$component, $props] = ContentCache::remember("service-view.{$locale}.{$slug}", function () use ($data, $slug, $locale) {
+            $service = Service::query()->where('slug', $slug)->live()->with('translations')->firstOrFail();
+            $page = ServicePageBuilder::ensure($service);
 
-        return $page->published_revision_id
-            ? Inertia::render('ContentPage', $data->forPage($page->key, app()->getLocale()))
-            : Inertia::render('ServicePage', $data->forService($slug, app()->getLocale()));
+            return $page->published_revision_id
+                ? ['ContentPage', $data->forPage($page->key, $locale)]
+                : ['ServicePage', $data->forService($slug, $locale)];
+        });
+
+        return Inertia::render($component, $props);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Content\ContentCache;
 use Illuminate\Database\Eloquent\Model;
 
 /** Key-value site settings grouped by area (contact, social, offices, flags). */
@@ -28,13 +29,14 @@ class Setting extends Model
     {
         $memo = app('request.memo');
 
-        return $memo["settings.{$group}"] ??= static::query()->where('group', $group)->where('is_sensitive', false)->get()
-            ->mapWithKeys(fn (self $s) => [$s->key => $s->value])->all();
+        return $memo["settings.{$group}"] ??= ContentCache::remember("settings.{$group}", fn () => static::query()
+            ->where('group', $group)->where('is_sensitive', false)->get()->mapWithKeys(fn (self $s) => [$s->key => $s->value])->all());
     }
 
     /** Forgets what this request has read; called on every write (also writes made without model events). */
     public static function flushGroups(): void
     {
         app('request.memo')->exchangeArray([]);
+        ContentCache::flush();
     }
 }

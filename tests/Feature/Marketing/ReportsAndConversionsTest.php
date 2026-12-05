@@ -58,11 +58,11 @@ class ReportsAndConversionsTest extends TestCase
         $this->booking('CM-1', ['utm_source' => 'google', 'utm_medium' => 'organic', 'utm_campaign' => 'brand']);
         $this->booking('CM-2');
         $this->booking('CM-OLD')->forceFill(['created_at' => now()->subDays(60)])->save();
-        LandingPageStat::bump($page, 'views');
-        LandingPageStat::bump($page, 'views');
-        LandingPageStat::bump($page, 'views');
-        LandingPageStat::bump($page, 'views');
-        LandingPageStat::bump($page, 'leads');
+        LandingPageStat::bump($page->id, 'views');
+        LandingPageStat::bump($page->id, 'views');
+        LandingPageStat::bump($page->id, 'views');
+        LandingPageStat::bump($page->id, 'views');
+        LandingPageStat::bump($page->id, 'leads');
 
         $s = Reports::summary(30);
         $this->assertSame(['leads' => 4, 'bookings' => 2, 'landing' => 2, 'attributed' => 3, 'paid' => 2, 'views' => 4, 'landingLeads' => 1], $s);

@@ -25,12 +25,42 @@ final class PageData
 
     public function __construct(private readonly PreviewMode $preview, private readonly Catalogue $catalogue) {}
 
+    /** @return array<string, mixed> */
+    public function forPage(string $key, string $locale): array
+    {
+        return ContentCache::remember("page.{$locale}.{$key}", fn () => $this->buildPage($key, $locale));
+    }
+
+    /** @return array<string, mixed> */
+    public function forService(string $slug, string $locale): array
+    {
+        return ContentCache::remember("service.{$locale}.{$slug}", fn () => $this->buildService($slug, $locale));
+    }
+
+    /** @return array<string, mixed> */
+    public function forRegion(string $slug, string $locale): array
+    {
+        return ContentCache::remember("region.{$locale}.{$slug}", fn () => $this->buildRegion($slug, $locale));
+    }
+
+    /** @return array<string, mixed> */
+    public function forArticle(string $slug, string $locale): array
+    {
+        return ContentCache::remember("article.{$locale}.{$slug}", fn () => $this->buildArticle($slug, $locale));
+    }
+
+    /** @return array<string, mixed> */
+    public function forCaseStudy(string $slug, string $locale): array
+    {
+        return ContentCache::remember("case.{$locale}.{$slug}", fn () => $this->buildCaseStudy($slug, $locale));
+    }
+
     /**
      * In preview mode (staff only) a page shows its saved draft sections.
      *
      * @return array<string, mixed>
      */
-    public function forPage(string $key, string $locale): array
+    private function buildPage(string $key, string $locale): array
     {
         $draft = $this->preview->active();
         $page = Page::query()->where('key', $key)->withLocale($locale)->with('publishedRevision')->firstOrFail();
@@ -134,7 +164,7 @@ final class PageData
      *
      * @return array<string, mixed>
      */
-    public function forService(string $slug, string $locale): array
+    private function buildService(string $slug, string $locale): array
     {
         $service = Service::query()->where('slug', $slug)->live()->withLocale($locale)
             ->with(['faqs' => fn ($q) => $q->live()->orderBy('sort_order')->withLocale($locale)])
@@ -173,7 +203,7 @@ final class PageData
      *
      * @return array<string, mixed>
      */
-    public function forRegion(string $slug, string $locale): array
+    private function buildRegion(string $slug, string $locale): array
     {
         $catalogue = $this->catalogue->forLocale($locale, 0);
         $regions = collect($catalogue['regions']);
@@ -208,7 +238,7 @@ final class PageData
      *
      * @return array<string, mixed>
      */
-    public function forArticle(string $slug, string $locale): array
+    private function buildArticle(string $slug, string $locale): array
     {
         $all = NewsArticle::query()->live()->withLocale($locale)->get();
         $article = $all->firstWhere('slug', $slug) ?? ($this->preview->active() ? NewsArticle::query()->where('slug', $slug)->withLocale($locale)->first() : null);
@@ -242,7 +272,7 @@ final class PageData
      *
      * @return array<string, mixed>
      */
-    public function forCaseStudy(string $slug, string $locale): array
+    private function buildCaseStudy(string $slug, string $locale): array
     {
         $all = CaseStudy::query()->live()->withLocale($locale)->get();
         $case = $all->firstWhere('slug', $slug) ?? ($this->preview->active() ? CaseStudy::query()->where('slug', $slug)->withLocale($locale)->first() : null);

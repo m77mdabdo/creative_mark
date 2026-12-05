@@ -4,6 +4,7 @@ namespace App\Filament\Marketing\Widgets;
 
 use App\Filament\Marketing\Actions\ExportLeadsAction;
 use App\Marketing\Reports;
+use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
@@ -33,7 +34,7 @@ class CampaignBreakdown extends Widget implements HasActions, HasSchemas
         $this->days = in_array($days, [7, 30, 90], true) ? $days : 30;
     }
 
-    public function exportAction()
+    public function exportAction(): Action
     {
         return ExportLeadsAction::make()->name('export');
     }

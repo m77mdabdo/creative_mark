@@ -317,6 +317,12 @@ role × permission combination, dashboard access, two-factor enforcement and the
 
 ## Changelog
 
+### 2026-12-05
+- Fix: the "campaign breakdown" widget on the marketing dashboard (sources, top campaigns, landing pages, CSV export
+  button) failed to load. Its export action now declares its return type, so the dashboard renders it.
+- New tests render every marketing dashboard widget (they load lazily, so opening the page alone never covered them).
+- Test suite: 526 tests (3,430 assertions) passing.
+
 ### 2026-12-04
 - Media buyer dashboard at `/marketing` (new role Media Buyer): pixels and tags (GTM, GA4, Google Ads, Meta, TikTok,
   Snapchat) without code, consent banner with Google Consent Mode v2, conversion events, Meta Conversions API,

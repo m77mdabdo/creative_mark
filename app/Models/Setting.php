@@ -14,10 +14,27 @@ class Setting extends Model
         return ['value' => 'array', 'is_sensitive' => 'boolean'];
     }
 
-    /** @return array<string, mixed> key => value for one group, never sensitive entries. */
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::flushGroups());
+        static::deleted(fn () => static::flushGroups());
+    }
+
+    /**
+     * @return array<string, mixed> key => value for one group, never sensitive entries. Read once per request: a
+     * public page asks for the same groups many times (menu, footer, contact, tracking).
+     */
     public static function group(string $group): array
     {
-        return static::query()->where('group', $group)->where('is_sensitive', false)->get()
+        $memo = app('request.memo');
+
+        return $memo["settings.{$group}"] ??= static::query()->where('group', $group)->where('is_sensitive', false)->get()
             ->mapWithKeys(fn (self $s) => [$s->key => $s->value])->all();
+    }
+
+    /** Forgets what this request has read; called on every write (also writes made without model events). */
+    public static function flushGroups(): void
+    {
+        app('request.memo')->exchangeArray([]);
     }
 }

@@ -23,7 +23,7 @@ class EditLandingPage extends EditRecord
                 ->icon('heroicon-o-eye')->color('gray')->url(fn () => $page->path(), shouldOpenInNewTab: true),
             Action::make('link')->label(__('Make a campaign link'))->icon('heroicon-o-link')->color('gray')
                 ->url(fn () => UtmBuilder::getUrl(['page' => $page->id])),
-            DeleteAction::make(),
+            DeleteAction::make()->modalDescription(__('Deleting a page also deletes its visit and lead counts in the reports. Its leads are kept. To take a page offline and keep its numbers, set it to draft.')),
         ];
     }
 }

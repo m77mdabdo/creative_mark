@@ -224,7 +224,7 @@ class LandingPageResource extends Resource
                         ])->save();
                         $livewire->redirect(EditLandingPage::getUrl(['record' => $copy]));
                     }),
-                DeleteAction::make(),
+                DeleteAction::make()->modalDescription(__('Deleting a page also deletes its visit and lead counts in the reports. Its leads are kept. To take a page offline and keep its numbers, set it to draft.')),
             ]);
     }
 

@@ -43,7 +43,7 @@ final class Catalogue
      */
     public function forLocale(string $locale, int $faqLimit): array
     {
-        $services = Service::query()->live()->orderBy('sort_order')->withLocale($locale)->get();
+        $services = Service::liveFor($locale);
         $slugs = $services->pluck('slug', 'id');
         $industries = Setting::group('catalogue')['industries'] ?? [];
 

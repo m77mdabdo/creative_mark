@@ -23,5 +23,6 @@
     "permission.site.design": "Site design",
     "permission.translations.approve": "Approve translations",
     "permission.translations.edit": "Edit translations",
-    "permission.users.manage": "Manage staff"
+    "permission.users.manage": "Manage staff",
+    ":days days": "{1} :days day|[2,*] :days days"
 }

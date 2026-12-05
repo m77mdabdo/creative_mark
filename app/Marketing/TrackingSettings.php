@@ -174,5 +174,6 @@ final class TrackingSettings
     private static function write(string $key, mixed $value): void
     {
         Setting::withoutEvents(fn () => Setting::query()->updateOrCreate(['group' => self::GROUP, 'key' => $key], ['value' => $value, 'is_sensitive' => false]));
+        Setting::flushGroups();
     }
 }

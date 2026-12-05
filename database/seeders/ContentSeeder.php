@@ -141,7 +141,7 @@ class ContentSeeder extends Seeder
     {
         $set = fn (string $group, string $key, mixed $value) => Setting::updateOrCreate(['group' => $group, 'key' => $key], ['value' => $value]);
 
-        // Owner-supplied 2026-11-01 (client-contact-and-brand-inputs.md). Phone, email, WhatsApp and hours are still missing (G-01).
+        // Owner-supplied 2026-11-01 (client-contact-and-brand-inputs.md). Email and hours are still missing (G-01).
         $set('contact', 'offices', [
             ['key' => 'riyadh', 'country' => ['en' => 'Saudi Arabia', 'ar' => 'المملكة العربية السعودية'],
                 'address' => ['en' => 'Riyadh, Al Olaya District, Al Bashari Street, Building 21', 'ar' => 'الرياض – حي العليا – شارع البشاري – مبنى رقم 21']],
@@ -149,8 +149,9 @@ class ContentSeeder extends Seeder
                 'address' => ['en' => 'Cairo, Salah Salem, 24 Obour Buildings, in front of the October War Panorama', 'ar' => 'القاهرة – صلاح سالم – 24ج عمارات العبور – أمام بانوراما حرب أكتوبر']],
         ]);
         $set('contact', 'email', null);
-        $set('contact', 'phone', null);
-        $set('contact', 'whatsapp', null);
+        // Owner supplied 2026-12-05: one company number for calls and WhatsApp.
+        $set('contact', 'phone', '+966 57 527 0141');
+        $set('contact', 'whatsapp', '+966 57 527 0141');
         $set('social', 'links', [
             'instagram' => 'https://www.instagram.com/creative_mark.co/',
             'facebook' => 'https://www.facebook.com/creativemark1',

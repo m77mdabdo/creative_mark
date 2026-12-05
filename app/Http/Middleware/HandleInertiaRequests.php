@@ -50,7 +50,7 @@ class HandleInertiaRequests extends Middleware
         return [
             'nav' => array_map(fn ($n) => [...$n, 'label' => $pick($n['label'])], $nav['header'] ?? []),
             'cta' => isset($nav['cta']) ? [...$nav['cta'], 'label' => $pick($nav['cta']['label'])] : null,
-            'megaServices' => Service::query()->live()->orderBy('sort_order')->withLocale($locale)->get()
+            'megaServices' => Service::liveFor($locale)
                 ->map(fn (Service $s) => ['slug' => $s->slug, 'icon' => $s->icon, 'title' => $s->t('title', $locale), 'tagline' => $s->t('tagline', $locale)])->all(),
             'offices' => array_map(fn ($o) => ['key' => $o['key'], 'country' => $pick($o['country']), 'address' => $pick($o['address'])], $contact['offices'] ?? []),
             'email' => $contact['email'] ?? null,

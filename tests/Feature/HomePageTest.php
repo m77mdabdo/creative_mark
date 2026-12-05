@@ -187,7 +187,8 @@ class HomePageTest extends TestCase
         $this->get('/en')->assertInertia(fn (Assert $p) => $p
             ->has('site.offices', 2)
             ->where('site.email', null)
-            ->where('site.phone', null)
+            ->where('site.phone', '+966 57 527 0141')
+            ->where('site.whatsapp', '+966 57 527 0141')
             ->where('site.social.instagram', 'https://www.instagram.com/creative_mark.co/'));
     }
 }

@@ -318,6 +318,19 @@ role × permission combination, dashboard access, two-factor enforcement and the
 
 ## Changelog
 
+### 2026-12-22 (first paint)
+- The server now paints the opening hero photo (`resources/views/partials/hero-shell.blade.php`, data from
+  `App\Support\OpeningHero`) with the same scrim, light, vignette and grain as the React hero. It replaces the
+  preload tag from 2026-12-21. Once React's hero has decoded the same photo, the painted copy fades out in 0.4 s and is
+  removed (`retireHeroShell` in `resources/js/app.tsx`); the hero text then rises in as before.
+- Server-side rendering with Node was not used: it needs a Node process running next to PHP, which the shared hosting
+  plan does not guarantee.
+- `/build/assets/*` is served with `Cache-Control: public, max-age=31536000, immutable` (content-hashed names).
+- Lighthouse mobile, home page (`/ar`), devtools throttling, 2 runs each, before → after: first contentful paint
+  3.9 s / 3.5 s → 1.5 s / 1.5 s; largest contentful paint 3.9 s / 3.5 s → 2.4 s / 2.4 s; speed index 5.0 s / 4.4 s →
+  3.8 s / 3.6 s. Time to interactive is unchanged (about 6.3 s); because the page now paints before the scripts run,
+  Lighthouse counts that script time as blocking time (about 90 ms → 1.1 s), so the overall score reads lower.
+
 ### 2026-12-21 (speed)
 - Measured on the live site: the server answers in 0.07–0.27 s; the weight was in the browser. The home page loaded
   every hero photo at once and kept two blended full-screen layers animating, and wheel scrolling ran through Lenis on

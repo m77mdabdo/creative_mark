@@ -17,6 +17,7 @@ createInertiaApp({
   },
   setup({ el, App, props }) {
     if (el) createRoot(el).render(<App {...props} />)
+    retireHeroShell()
   },
   progress: { color: '#EBBD6C', delay: 200 },
 })
@@ -24,3 +25,25 @@ createInertiaApp({
 // Advertising tags (Marketing › Pixels and tags): load once consent allows, then report every page change.
 start()
 router.on('navigate', () => window.setTimeout(pageView, 0))
+
+/**
+ * The server paints the opening hero photo (partials/hero-shell.blade.php) so the first screen does not wait for this
+ * script. Once React's hero shows the same photo, the painted copy fades out and is removed.
+ */
+function retireHeroShell() {
+  const shell = document.getElementById('cm-hero-shell')
+  if (!shell) return
+
+  const retire = () => {
+    shell.style.transition = 'opacity .4s ease'
+    shell.style.opacity = '0'
+    window.setTimeout(() => shell.remove(), 450)
+  }
+  const waitForHero = (tries: number) => {
+    const photo = document.querySelector<HTMLImageElement>('[data-type="hero"] img')
+    if (photo) photo.decode().catch(() => undefined).then(retire)
+    else if (tries > 0) requestAnimationFrame(() => waitForHero(tries - 1))
+    else retire()
+  }
+  requestAnimationFrame(() => waitForHero(60))
+}

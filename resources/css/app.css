@@ -17,6 +17,7 @@
 @import "@fontsource/noto-nastaliq-urdu/arabic-700.css";
 
 @source "../js";
+@source "../views/partials/hero-shell.blade.php";
 
 /*
  * Direction A "Night Majlis" tokens (Phase C/D §11). Brand gold is the client's wordmark colour #EBBD6C.

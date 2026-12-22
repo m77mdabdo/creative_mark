@@ -27,3 +27,12 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Everything in /build/assets carries a content hash in its name (app-CisufazZ.css), so a new build gets new names:
+# browsers may keep these files for a year without asking again.
+<IfModule mod_setenvif.c>
+    <IfModule mod_headers.c>
+        SetEnvIf Request_URI "^/build/assets/" CM_HASHED_ASSET
+        Header set Cache-Control "public, max-age=31536000, immutable" env=CM_HASHED_ASSET
+    </IfModule>
+</IfModule>

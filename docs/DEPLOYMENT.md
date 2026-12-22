@@ -23,7 +23,7 @@ Production: **https://www.creativemaark.com** on Hostinger (account `u109745148`
 
 The server script unpacks a new release, links the shared `.env`, `storage` and dashboard uploads, runs
 `composer install --no-dev`, `php artisan migrate --force` and `php artisan optimize`, then switches the `current`
-symlink in one step, so visitors never see a half-deployed site. The last five releases are kept.
+symlink in one step, so visitors never see a half-deployed site. The last three releases are kept (each one holds its own `vendor`, about 52,000 files, and the hosting plan allows 600,000 files in total).
 
 Repository secrets used by the workflow: `DEPLOY_SSH_KEY` (private key whose public half is in the server's SSH keys),
 `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (output of `ssh-keyscan -p <port> <host>`).

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Pause, Play } from 'lucide-react'
 import ButtonGroup from '@/components/ButtonGroup'
 import Media from '@/components/Media'
@@ -47,7 +47,7 @@ export default function Hero({ section, page }: SectionProps) {
   const { overlay, align } = section.style
   const centered = align === 'center'
   const current = slides[show.active]
-  const opportunities = page.regions.find(r => r.slug === current.region)?.opportunities ?? []
+  const opportunities = opportunitiesOf(page, current)
   const scrim = `linear-gradient(180deg, rgba(8,8,9,${Math.min(0.9, overlay / 140)}) 0%, rgba(8,8,9,${overlay / 100}) 45%, rgba(8,8,9,.95) 100%)`
 
   const isCarousel = slides.length > 1
@@ -73,15 +73,13 @@ export default function Hero({ section, page }: SectionProps) {
     </div>
 
     <div className={`wrap relative z-10 pt-32 lg:pt-44 ${isCarousel ? 'pb-36 md:pb-40' : 'pb-14 md:pb-20'} ${centered ? 'text-center' : ''}`}>
-      <div key={current.id} className={`max-w-5xl ${centered ? 'mx-auto' : ''}`} aria-hidden={isCarousel || undefined}>
-        {current.eyebrow && <p className={`eyebrow mb-6 flex items-center gap-3 ${centered ? 'justify-center' : ''}`} style={rise(0.15)}>
-          <span className="h-px w-10 bg-gold" />{current.eyebrow}{centered && <span className="h-px w-10 bg-gold" />}
-        </p>}
-        {isCarousel
-          ? <p className="font-display t-display-xl text-white" style={rise(0.3)}><HighlightedTitle title={current.title ?? ''} highlight={current.highlight} /></p>
-          : <h1 id={`${section.id}-title`} className="font-display t-display-xl text-white" style={rise(0.3)}><HighlightedTitle title={current.title ?? ''} highlight={current.highlight} /></h1>}
-        {current.subtitle && <p className={`t-body-l mt-6 max-w-2xl text-white/85 md:mt-8 ${centered ? 'mx-auto' : ''}`} style={rise(0.45)}>{current.subtitle}</p>}
-        <Opportunities items={opportunities} centered={centered} label={t('investmentOpportunities')} />
+      {/* Every slide's copy sits in the same grid cell, the others invisible, so the block is as tall as the longest
+          slide: changing slides never moves the buttons or the page (no layout shift). */}
+      <div className="grid">
+        {isCarousel && slides.map(slide => <SlideCopy key={`size-${slide.id}`} slide={slide} page={page} centered={centered}
+          label={t('investmentOpportunities')} className="invisible" />)}
+        <SlideCopy key={current.id} slide={current} page={page} centered={centered} label={t('investmentOpportunities')}
+          headingId={isCarousel ? undefined : `${section.id}-title`} animate />
       </div>
       {isCarousel && <p className="sr-only" aria-live={show.playing ? 'off' : 'polite'}>
         {t('slide')} {show.active + 1} {t('of')} {slides.length}: {current.title}. {current.subtitle} {opportunities.join('، ')}
@@ -113,10 +111,31 @@ export default function Hero({ section, page }: SectionProps) {
   </section>
 }
 
+type CopyProps = { slide: Slide; page: SectionProps['page']; centered: boolean; label: string; headingId?: string; animate?: boolean; className?: string }
+
+/** One slide's eyebrow, title, subtitle and opportunity chips. Without `animate` it only takes up space (see the grid above). */
+function SlideCopy({ slide, page, centered, label, headingId, animate, className = '' }: CopyProps) {
+  const motion = (delay: number) => animate ? rise(delay) : undefined
+  const title = <HighlightedTitle title={slide.title ?? ''} highlight={slide.highlight} />
+
+  return <div className={`max-w-5xl self-end [grid-area:1/1] ${centered ? 'mx-auto' : ''} ${className}`} aria-hidden={headingId ? undefined : true}>
+    {slide.eyebrow && <p className={`eyebrow mb-6 flex items-center gap-3 ${centered ? 'justify-center' : ''}`} style={motion(0.15)}>
+      <span className="h-px w-10 bg-gold" />{slide.eyebrow}{centered && <span className="h-px w-10 bg-gold" />}
+    </p>}
+    {headingId
+      ? <h1 id={headingId} className="font-display t-display-xl text-white" style={motion(0.3)}>{title}</h1>
+      : <p className="font-display t-display-xl text-white" style={motion(0.3)}>{title}</p>}
+    {slide.subtitle && <p className={`t-body-l mt-6 max-w-2xl text-white/85 md:mt-8 ${centered ? 'mx-auto' : ''}`} style={motion(0.45)}>{slide.subtitle}</p>}
+    <Opportunities items={opportunitiesOf(page, slide)} centered={centered} label={label} style={motion(0.6)} />
+  </div>
+}
+
+const opportunitiesOf = (page: SectionProps['page'], slide: Slide) => page.regions.find(r => r.slug === slide.region)?.opportunities ?? []
+
 /** The region's opportunities from the catalogue, as gold-edged chips (kept in sync with the Regions module). */
-function Opportunities({ items, centered, label }: { items: string[]; centered: boolean; label: string }) {
+function Opportunities({ items, centered, label, style }: { items: string[]; centered: boolean; label: string; style?: CSSProperties }) {
   if (!items.length) return null
-  return <div className={`mt-6 flex flex-wrap items-center gap-2 ${centered ? 'justify-center' : ''}`} style={rise(0.6)}>
+  return <div className={`mt-6 flex flex-wrap items-center gap-2 ${centered ? 'justify-center' : ''}`} style={style}>
     <span className="me-1 text-[11px] font-semibold uppercase tracking-[.18em] text-gold">{label}</span>
     {items.map(item => <span key={item} className="rounded-full border border-gold/45 bg-black/35 px-3 py-1 text-xs text-white/90 backdrop-blur-sm">{item}</span>)}
   </div>

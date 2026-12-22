@@ -9,8 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Browser protections on every page of the site and the dashboard: no framing by other sites (clickjacking), no
  * content-type guessing, no full addresses sent to other sites, no camera, microphone or location access, and
- * HTTPS only once the site is served over HTTPS. In production a Content-Security-Policy is sent in report-only mode:
- * browsers log anything outside it without blocking, so it can be tightened and enforced once nothing is reported.
+ * HTTPS only once the site is served over HTTPS, and no PHP version announced. In production the public website
+ * enforces the Content-Security-Policy (checked on every public page in a browser on 2026-12-22 with no violation);
+ * the dashboards still send it in report-only mode until they have been checked the same way.
  */
 class SecurityHeaders
 {
@@ -36,12 +37,26 @@ class SecurityHeaders
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
         if (app()->isProduction()) {
-            $headers->set('Content-Security-Policy-Report-Only', self::POLICY);
+            $headers->set($this->isDashboard($request) ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', self::POLICY);
+        }
+        // PHP adds this header itself (expose_php); it tells attackers which version to target.
+        $headers->remove('X-Powered-By');
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');
         }
         if ($request->isSecure()) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
         return $response;
+    }
+
+    /** The admin and marketing dashboards and the Livewire requests they make (livewire/... or livewire-{hash}/...). */
+    private function isDashboard(Request $request): bool
+    {
+        $first = explode('/', $request->path())[0];
+
+        return in_array($first, [config('admin.path'), config('marketing.path'), 'livewire'], true)
+            || str_starts_with($first, 'livewire-');
     }
 }

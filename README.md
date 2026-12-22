@@ -303,7 +303,7 @@ role × permission combination, dashboard access, two-factor enforcement and the
 - Marketing dashboard: tag IDs validated by strict patterns and printed as JSON, never as HTML; the Conversions API
   token encrypted at rest and never sent to the browser; campaign values cleaned and length-capped before storage;
   CSV exports protected against spreadsheet formulas and free of contact details; media buyers see lead contact
-  details masked; Content-Security-Policy (report-only) lists only the ad platforms' domains.
+  details masked; Content-Security-Policy (enforced on the public website, report-only on the dashboards) lists only the ad platforms' domains.
 - Session cookies are HTTPS-only in production by default (`SESSION_SECURE_COOKIE` can still override it).
 - Dependencies are checked against published security advisories; the latest audit is in
   [docs/security-audit-2026-11.md](docs/security-audit-2026-11.md).
@@ -317,6 +317,14 @@ role × permission combination, dashboard access, two-factor enforcement and the
 - [Photo credits](docs/photo-credits.md)
 
 ## Changelog
+
+### 2026-12-22 (polish)
+- Hero: every slide's copy shares one grid cell (the others invisible), so the text block is as tall as the longest
+  slide and changing slides no longer moves the buttons or the page. Measured on a slow phone profile: layout shift
+  over the first 9 s 0.066 → 0.009.
+- Security headers: the public website now enforces the Content-Security-Policy (12 public pages checked in a
+  browser with the policy enforced, no violation); the admin and marketing dashboards keep it report-only until they
+  are checked the same way. `X-Powered-By` (PHP version) is removed from responses.
 
 ### 2026-12-22 (first paint)
 - The server now paints the opening hero photo (`resources/views/partials/hero-shell.blade.php`, data from

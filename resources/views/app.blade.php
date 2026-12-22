@@ -11,12 +11,12 @@
         {{-- Advertising tag IDs (Marketing › Pixels and tags), loaded by resources/js/tracking after consent. --}}
         <script>window.cmTracking = @json($tracking);</script>
     @endif
-    @include('partials.hero-preload')
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
     @inertiaHead
 </head>
 <body>
+    @include('partials.hero-shell')
     @inertia
 </body>
 </html>

@@ -51,7 +51,7 @@ class HostHeaderTest extends TestCase
         $this->get('https://attacker.test/up')->assertStatus(400);
     }
 
-    public function test_production_sends_a_report_only_content_security_policy(): void
+    public function test_dashboards_send_a_report_only_content_security_policy_in_production(): void
     {
         $this->production();
 

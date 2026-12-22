@@ -103,7 +103,8 @@ public website and the dashboard its team uses to run it.
   fixed slots in Riyadh time, a slot can be held by only one booking, reference number and confirmation page.
 - Interactive map of the 13 regions: keyboard operable, sector filter, list alternative, screen-reader announcements.
   Clicking a region shows no focus box; keyboard focus follows the region's own outline with a soft gold glow.
-- Motion system (GSAP, ScrollTrigger, Lenis): reveal, parallax, counters and line-draw presets chosen per section.
+- Motion system (GSAP, ScrollTrigger): reveal, parallax, counters and line-draw presets chosen per section, on the
+  browser's native scrolling.
 - Localized URLs (`/ar`, `/en`, `/fr`, `/hi`, `/ur`, `/zh`), Arabic by default, per-script typography
   (Amiri, IBM Plex Sans Arabic, Noto Nastaliq Urdu, Noto Sans Devanagari, Cormorant Garamond, Manrope).
 - Announcement bar above the menu on every page: a slim scrolling strip with a gold badge and short messages, each
@@ -194,7 +195,7 @@ Design and task breakdown: [docs/media-buying/ARCHITECTURE.md](docs/media-buying
 | --- | --- |
 | Backend | Laravel 13, PHP 8.5 |
 | Frontend | React 19, TypeScript (strict), Inertia.js 3, Vite 8, Tailwind CSS 4 |
-| Motion | GSAP + ScrollTrigger, Lenis |
+| Motion | GSAP + ScrollTrigger |
 | Dashboard | Filament 5 (Livewire 4), spatie/laravel-permission |
 | Database | MySQL / MariaDB (utf8mb4) |
 | Translation | LibreTranslate (Docker), translation memory |
@@ -214,7 +215,7 @@ resources/js/
   sections/           One component per home section (+ registry)
   layouts/            Header, mega menu, mobile drawer, footer
   components/         Media, Icon, SmartLink, ButtonGroup, Flag…
-  motion/             Animation presets and smooth scrolling
+  motion/             Animation presets
 database/
   migrations/         Schema
   seeders/            Content from the company presentation, roles and permissions
@@ -316,6 +317,19 @@ role × permission combination, dashboard access, two-factor enforcement and the
 - [Photo credits](docs/photo-credits.md)
 
 ## Changelog
+
+### 2026-12-21 (speed)
+- Measured on the live site: the server answers in 0.07–0.27 s; the weight was in the browser. The home page loaded
+  every hero photo at once and kept two blended full-screen layers animating, and wheel scrolling ran through Lenis on
+  the main thread.
+- Hero: only the photo on screen and the next one are loaded (`Hero.tsx`), and the first one is preloaded from the
+  HTML (`resources/views/partials/hero-preload.blade.php`) so it downloads alongside the scripts.
+- Scrolling: the hero's light and film grain are static, and Lenis smooth scrolling is removed in favour of native
+  scrolling; parallax and reveal animations are unchanged.
+- Scripts: the consultation, landing, case study, news, region, service and error pages load on demand; the home and
+  CMS pages ship with the app.
+- Lighthouse, home page (`/ar`), before → after: mobile LCP 5.4 s → 4.2 s and page weight 1.8 MB → 1.1 MB; desktop
+  page weight 3.2 MB → 1.7 MB. Desktop scroll at 4× CPU slowdown: 41 → 47 fps (wheel), 53 → 57 fps (native).
 
 ### 2026-12-05 (load)
 - Live test: with 30 requests at the same moment only 20 succeeded; pages that need no database passed 30 of 30. The

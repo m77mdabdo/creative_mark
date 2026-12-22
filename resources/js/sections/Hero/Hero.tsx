@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import ButtonGroup from '@/components/ButtonGroup'
 import Media from '@/components/Media'
@@ -14,6 +14,23 @@ const slidesOf = (section: Section): Slide[] => section.slides.length
   : [{ id: 'main', media: section.media ?? '', eyebrow: section.eyebrow, title: section.title, highlight: section.highlight, subtitle: section.subtitle }]
 
 /**
+ * Slides whose photo may be in the page: the first one, every slide already shown and the one after the active slide.
+ * Hidden slides sit inside the viewport, so `loading="lazy"` would not hold them back: without this the first visit
+ * downloads every hero photo before anything else.
+ */
+function useLoadedSlides(active: number, count: number) {
+  const [loaded, setLoaded] = useState(() => new Set([0]))
+  useEffect(() => {
+    const next = (active + 1) % count
+    // The next photo waits a moment so it never competes with the first one (the page's LCP image).
+    const timer = window.setTimeout(() => setLoaded(current =>
+      current.has(active) && current.has(next) ? current : new Set([...current, active, next])), 2000)
+    return () => window.clearTimeout(timer)
+  }, [active, count])
+  return loaded
+}
+
+/**
  * Cinematic opening (FR-010): a slideshow of Saudi landmarks. Each photo starts close and pulls back,
  * then the next one wipes in while the copy changes with it. A pause control and per-slide buttons satisfy
  * WCAG 2.2.2; with reduced motion nothing moves until the visitor picks a slide.
@@ -25,6 +42,7 @@ export default function Hero({ section, page }: SectionProps) {
   const photos = useRef<(HTMLDivElement | null)[]>([])
   const progress = useRef<(HTMLSpanElement | null)[]>([])
   const show = useSlideshow(slides.length, { layers, photos, progress })
+  const loaded = useLoadedSlides(show.active, slides.length)
 
   const { overlay, align } = section.style
   const centered = align === 'center'
@@ -45,7 +63,7 @@ export default function Hero({ section, page }: SectionProps) {
       {slides.map((slide, i) => <div key={slide.id} ref={el => { layers.current[i] = el }} className="absolute inset-0 overflow-hidden"
         style={{ opacity: i === 0 ? 1 : 0, zIndex: i === 0 ? 2 : 0 }}>
         <div ref={el => { photos.current[i] = el }} className="h-full w-full will-change-transform">
-          <Media media={page.media[slide.media]} eager={i === 0} decorative sizes="100vw" className="h-full w-full" />
+          {(loaded.has(i) || i === show.active) && <Media media={page.media[slide.media]} eager={i === 0} decorative sizes="100vw" className="h-full w-full" />}
         </div>
       </div>)}
       <div className="hero-light absolute inset-0 z-[3]" />

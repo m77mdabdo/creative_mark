@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { useSite } from '@/hooks/useSite'
-import { useSmoothScroll } from '@/motion/useSmoothScroll'
 import WhatsAppButton from '@/components/WhatsAppButton'
 import ConsentBanner from '@/tracking/ConsentBanner'
 import Footer from './site/Footer'
@@ -12,7 +11,6 @@ type Props = { children: ReactNode; showTranslationNotice?: boolean; hideWhatsAp
 
 export default function SiteLayout({ children, showTranslationNotice = false, hideWhatsApp = false }: Props) {
   const { t } = useSite()
-  useSmoothScroll()
 
   return <>
     <a href="#main" className="skip-link">{t('skip')}</a>

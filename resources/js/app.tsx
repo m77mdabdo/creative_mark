@@ -4,11 +4,17 @@ import { createRoot } from 'react-dom/client'
 import type { ComponentType } from 'react'
 import { pageView, start } from './tracking/tracking'
 
-const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx', { eager: true })
+// ContentPage renders the home page and every CMS page, so it ships with the app: splitting it off measured slower
+// on mobile. The other pages (consultation, landing, case study, ...) load on demand as their own small chunks.
+const contentPages = import.meta.glob<{ default: ComponentType }>('./pages/ContentPage.tsx', { eager: true })
+const otherPages = import.meta.glob<{ default: ComponentType }>(['./pages/**/*.tsx', '!./pages/ContentPage.tsx'])
 
 createInertiaApp({
   title: title => title || 'Creative Mark',
-  resolve: name => pages[`./pages/${name}.tsx`].default,
+  resolve: async name => {
+    const path = `./pages/${name}.tsx`
+    return (contentPages[path] ?? await otherPages[path]()).default
+  },
   setup({ el, App, props }) {
     if (el) createRoot(el).render(<App {...props} />)
   },

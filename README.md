@@ -318,6 +318,10 @@ role × permission combination, dashboard access, two-factor enforcement and the
 
 ## Changelog
 
+### 2026-12-22 (hosting)
+- Deploys keep the last three releases instead of five. Each release carries its own `vendor` (about 52,000 files) and the
+  hosting plan was at 79% of its 600,000-file limit; this frees about 100,000 files and still leaves two releases to roll back to.
+
 ### 2026-12-22 (polish)
 - Hero: every slide's copy shares one grid cell (the others invisible), so the text block is as tall as the longest
   slide and changing slides no longer moves the buttons or the page. Measured on a slow phone profile: layout shift

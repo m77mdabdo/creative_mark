@@ -2,7 +2,8 @@
 # Runs on the Hostinger server for every deploy (called by .github/workflows/deploy.yml).
 # Unpacks a release next to the previous ones, links the shared .env, storage and uploads, installs PHP
 # dependencies, migrates, warms the caches and only then switches `current`, so visitors never see a half-deployed
-# site. The last five releases are kept for a quick rollback: ln -sfn releases/<older> current
+# site. The last three releases are kept for a quick rollback: ln -sfn releases/<older> current
+# (three, not more: each release carries its own vendor folder, about 52,000 files, and the plan allows 600,000).
 set -euo pipefail
 
 APP="${APP_DIR:-$HOME/apps/creativemark}"
@@ -36,5 +37,5 @@ php artisan optimize
 # Atomic switch: the web server follows the symlink to the new release.
 ln -sfn "$RELEASE" "$APP/current.next" && mv -Tf "$APP/current.next" "$APP/current"
 
-cd "$APP/releases" && ls -1dt */ | tail -n +6 | xargs -r rm -rf
+cd "$APP/releases" && ls -1dt */ | tail -n +4 | xargs -r rm -rf
 echo "Deployed $RELEASE"
